@@ -1,4 +1,6 @@
-# Physics Lab：Rust 3D 物理算法实验平台
+# physics_engine
+
+**Physics Lab：Rust 3D 物理算法实验平台**
 
 在同一套世界数据和固定窄相位上，独立替换 Broad Phase 与 Solver，研究算法的行为和误差。当前使用 `f64`、Rust 2024 edition、锁定的 `parry3d-f64 = 0.31.1`，提供 CLI 与原生双进程 3D 可视化入口，保留原有 [开源物理引擎调研.html](开源物理引擎调研.html) 和旧 WebGL 基线。
 
