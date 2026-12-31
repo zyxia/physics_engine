@@ -1,0 +1,9 @@
+[package]
+name = "physics-viewer"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+physics-protocol = { path = "../physics-protocol" }
+macroquad = { version = "=0.4.16", default-features = false }
+

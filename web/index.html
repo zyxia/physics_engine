@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Physics Lab · 3D 物理实验台</title>
+  <link rel="stylesheet" href="/viewer.css">
+  <script src="/viewer.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><div><div class="eyebrow">PHYSICS LAB</div><h1>3D 物理实验台</h1></div></div>
+      <div class="header-status"><span class="engine-tag">Rust <span>·</span> f64</span><span id="connection" class="connection"><i aria-hidden="true"></i><span>连接中</span></span></div>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidebar" aria-label="实验设置">
+        <section class="settings-section">
+          <div class="section-heading"><h2>实验设置</h2><span class="section-number">01</span></div>
+          <form id="config-form">
+            <label class="field" for="scene"><span>场景</span><select id="scene" name="scene"><option value="stack">箱体堆叠</option><option value="chain">距离关节长链</option></select></label>
+            <div class="two-fields">
+              <label class="field" for="broad"><span>Broad Phase</span><select id="broad" name="broad"><option value="sap">SAP</option><option value="nxn">NxN</option></select></label>
+              <label class="field" for="solver"><span>Solver</span><select id="solver" name="solver"><option value="pgs">PGS</option><option value="free">FreeFlight</option></select></label>
+            </div>
+            <div class="two-fields">
+              <label class="field" for="count"><span>动态体数量</span><input id="count" name="count" type="number" min="1" max="64" step="1" value="5" required></label>
+              <label class="field" for="iterations"><span>迭代次数</span><input id="iterations" name="iterations" type="number" min="1" max="200" step="1" value="20" required></label>
+            </div>
+            <button id="apply" class="button apply-button" type="submit">应用并重置 <span aria-hidden="true">↗</span></button>
+          </form>
+          <p id="solver-note" class="section-note">同一 World、固定 Parry 窄相位，独立替换候选算法与解算器。</p>
+        </section>
+
+        <section class="settings-section">
+          <div class="section-heading"><h2>调试图层</h2><span class="section-number">02</span></div>
+          <label class="toggle-row"><span><i class="legend-line joint-color"></i>距离关节</span><input id="show-joints" type="checkbox" checked><span class="switch" aria-hidden="true"></span></label>
+          <label class="toggle-row"><span><i class="legend-line pair-color"></i>AABB 与候选连线</span><input id="show-pairs" type="checkbox"><span class="switch" aria-hidden="true"></span></label>
+          <label class="toggle-row"><span><i class="legend-dot contact-color"></i>接触点与法向</span><input id="show-contacts" type="checkbox" checked><span class="switch" aria-hidden="true"></span></label>
+        </section>
+
+        <section class="settings-section metrics-section" aria-label="当前物理状态">
+          <div class="section-heading"><h2>当前状态</h2><span class="live-label">LIVE</span></div>
+          <dl class="metrics-grid">
+            <div><dt>候选对</dt><dd id="metric-candidates">—</dd></div>
+            <div><dt>接触点</dt><dd id="metric-contacts">—</dd></div>
+            <div><dt>最大穿透 <span>m</span></dt><dd id="metric-penetration">—</dd></div>
+            <div><dt>关节误差 <span>m</span></dt><dd id="metric-joint">—</dd></div>
+          </dl>
+          <p class="metric-footnote">当前姿态检测值，不是历史峰值。</p>
+          <div id="unsupported" class="warning" hidden></div>
+        </section>
+
+        <div class="sidebar-footer"><span class="tiny-square" aria-hidden="true"></span>真实 Rust 模拟 · 浏览器仅负责显示</div>
+      </aside>
+
+      <section class="viewport-panel" aria-label="3D 模拟视图">
+        <div class="viewport-topbar"><div><span id="scene-title" class="scene-title">箱体堆叠</span><span id="scene-detail" class="scene-detail">5 个动态体 / SAP / PGS</span></div><button id="fit-camera" class="text-button" type="button">适应视图 <span aria-hidden="true">⤢</span></button></div>
+        <div id="stage" class="stage">
+          <canvas id="viewport" aria-label="三维刚体场景。拖拽旋转，滚轮缩放，Shift 加拖拽平移。"></canvas>
+          <div class="stage-label"><span class="stage-dot"></span>WORLD SPACE <span class="stage-label-unit">/ meters</span></div>
+          <div id="loading" class="stage-loading">正在连接物理引擎…</div>
+          <div class="stage-legend"><span><i class="legend-dot body-color"></i>动态刚体</span><span><i class="legend-dot static-color"></i>固定体</span><span><i class="legend-line contact-color"></i>接触法向</span></div>
+          <div class="axis-label" aria-hidden="true"><span class="axis-x">X</span><span class="axis-y">Y ↑</span><span class="axis-z">Z</span></div>
+          <div class="camera-help">拖拽旋转 <span>·</span> 滚轮缩放 <span>·</span> Shift + 拖拽平移</div>
+        </div>
+        <div class="transport">
+          <div class="transport-actions"><button id="play" class="button primary-button" type="button" disabled><span id="play-icon" aria-hidden="true">▶</span><span id="play-label">播放</span></button><button id="single-step" class="button" type="button" disabled><span aria-hidden="true">▸|</span> 单步</button><button id="reset" class="button" type="button" disabled><span aria-hidden="true">↺</span> 重置</button></div>
+          <div class="time-display"><span class="time-label">仿真时间</span><strong id="simulation-time">0.000<span>s</span></strong><span id="step-count">第 0 步</span></div>
+          <label class="speed-control" for="speed">速度<select id="speed"><option value="1">0.25×</option><option value="2">0.5×</option><option value="4" selected>1×</option><option value="8">2×</option></select></label>
+        </div>
+        <div id="error" class="error-banner" role="alert" hidden></div>
+        <footer class="viewport-footer"><span>固定步长 <strong>1 / 120 s</strong> <span class="footer-divider">·</span> 重力 <strong>−9.81 m/s²</strong></span><span>Parry 0.31.1 <span class="footer-divider">·</span> WebGL</span></footer>
+      </section>
+    </main>
+    <div id="announcement" class="sr-only" aria-live="polite"></div>
+  </div>
+</body>
+</html>

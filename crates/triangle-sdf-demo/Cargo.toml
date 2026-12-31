@@ -1,0 +1,8 @@
+[package]
+name = "triangle-sdf-demo"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+glam = "=0.27.0"
+macroquad = { version = "=0.4.16", default-features = false }

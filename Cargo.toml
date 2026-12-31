@@ -1,0 +1,13 @@
+[package]
+name = "physics-lab"
+version = "0.1.0"
+edition = "2024"
+default-run = "physics-lab"
+
+[workspace]
+members = ["crates/math", "crates/physics-protocol", "crates/physics-viewer", "crates/triangle-sdf-demo"]
+resolver = "3"
+
+[dependencies]
+parry3d-f64 = "=0.31.1"
+physics-protocol = { path = "crates/physics-protocol" }
